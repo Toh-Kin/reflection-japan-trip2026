@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1512">
+<title>Your keyword for the Japan Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{
+    --bg:#0f1512; --panel:#1a392d; --field:#13221b; --ink:#eff4f0; --muted:#9db5aa; --line:#2c493d;
+    --accent:#ed7565; --accent-ink:#1a0e0b; --warn:#ffb0a3; --ok:#8fd6b0; --ring:#f6b9ae;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);position:relative;overflow-x:hidden;
+    font-family:"Noto Sans Bengali","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:17px;line-height:1.55}
+  body::before{content:"";position:absolute;right:-70px;top:-70px;width:190px;height:190px;border-radius:50%;background:var(--accent);z-index:0}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 56px;position:relative;z-index:1}
+  h1{font-size:1.5rem;line-height:1.25;margin:4px 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;padding-right:90px}
+  select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+  select option{background:#13221b;color:#eff4f0}
+  .hint{background:var(--panel);border-radius:12px;padding:12px 14px;margin:0 0 20px;font-size:.95rem}
+  .hint .bn{display:block;margin-top:2px}
+  .demo{display:none;background:#3a3216;color:#f7e3a0;border:1px solid #7a6a2c;border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:.9rem}
+  body.is-demo .demo{display:block}
+  fieldset{border:0;margin:0 0 22px;padding:0}
+  legend{font-weight:700;font-size:1.1rem;padding:0;margin-bottom:10px}
+  .opt{font-weight:400;color:var(--muted);font-size:.9rem}
+  label{display:block;font-weight:600;margin:14px 0 4px}
+  .sub{display:block;font-weight:400;color:var(--muted);font-size:.9rem;margin-top:1px}
+  input[type=text],select,textarea{width:100%;font:inherit;color:inherit;background:var(--field);
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+  textarea{min-height:120px;resize:vertical}
+  input:focus,select:focus,textarea:focus,summary:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-color:var(--accent)}
+  details{background:var(--panel);border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin:0 0 20px}
+  summary{cursor:pointer;font-weight:600}
+  .ex{margin:10px 0 2px;font-size:.95rem}
+  .ex b{display:inline-block;min-width:3.2em;color:var(--accent)}
+  .tag{display:inline-block;background:#eee7d3;border-radius:999px;padding:1px 10px;font-size:.8rem;color:#6b5d2f;margin-left:6px}
+  button.send{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);
+    font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
+  button.send[disabled]{opacity:.6;cursor:default}
+  .status{min-height:1.6em;margin:12px 2px 0;font-weight:600}
+  .status.ok{color:var(--ok)} .status.err{color:var(--warn)}
+  .foot{margin-top:26px;color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="padding-right:110px">Your keyword for the Japan Trip</h1>
+  <p class="lead">Take about 10 minutes. There are no right answers.</p>
+
+  <div class="demo">DEMO mode: nothing is sent to the spreadsheet yet (config.js has no GAS_URL).</div>
+
+  <p class="hint">
+    Write in English or Bengali. Short notes are fine.
+    <span class="bn" lang="bn">ইংরেজি বা বাংলায় লিখুন। ছোট নোটও চলবে।</span>
+  </p>
+
+  <details>
+    <summary>See a short example (imaginary)</summary>
+    <p class="ex"><b>1-1</b> Waiting</p>
+    <p class="ex"><b>1-2</b> A classroom, day 3. A girl was stuck on a problem. The teacher stood next to her and said nothing for almost a minute.</p>
+    <p class="ex"><b>1-3</b> In my school, teachers rush to give the answer. I imagine my colleague's math class and wonder what would change if we waited.</p>
+  </details>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>You</legend>
+      <label for="name">Your name <span class="sub">Not shown on the screen.</span></label>
+      <select id="nameSel" aria-label="Your name"><option value="">— Select your name —</option></select>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Type your name" style="display:none;margin-top:8px">
+    </fieldset>
+
+    <fieldset>
+      <legend>Q1. Your keyword for the Japan Trip</legend>
+
+      <label for="keyword">1-1. Keyword
+        <span class="sub">One word for the biggest learning from this training. (Any language. You can add an English note.)</span></label>
+      <input id="keyword" name="keyword" type="text" maxlength="60" required>
+
+      <label for="scene">1-2. Where did it come from? Which scene?
+        <span class="sub">(When, where, who, what you saw or heard)</span></label>
+      <textarea id="scene" name="scene" maxlength="2000"></textarea>
+
+      <label for="why">1-3. Why did you choose it?
+        <span class="sub">What did this scene make you think about your own school or work back home? (Picture a specific classroom, a colleague, or a meeting.)</span></label>
+      <textarea id="why" name="why" maxlength="2000"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q2. Still unseen / discuss more <span class="opt">(Optional)</span></legend>
+      <label for="q2">What is still unclear to you, or what would you like to discuss with everyone?
+        <span class="sub">This may be shown on the screen without your name.</span></label>
+      <textarea id="q2" name="q2" maxlength="2000"></textarea>
+    </fieldset>
+
+    <button class="send" id="send" type="submit">Send</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <p class="foot">You can edit and send again at any time. Your text is saved on this phone while you type.</p>
+</div>
+
+<script>
+(function () {
+  var CFG = window.RB_CONFIG || {};
+  var DEMO = !CFG.GAS_URL;
+  if (DEMO) document.body.classList.add('is-demo');
+
+  var $ = function (s) { return document.querySelector(s); };
+  var ids = ['name', 'keyword', 'scene', 'why', 'q2'];
+  var DRAFT = 'rb_draft_v1';
+  var statusEl = $('#status');
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function setStatus(msg, cls) { statusEl.textContent = msg || ''; statusEl.className = 'status' + (cls ? ' ' + cls : ''); }
+
+  /* draft autosave */
+  try {
+    var d = JSON.parse(safeGet(DRAFT) || '{}');
+    ids.forEach(function (id) { if (d[id]) $('#' + id).value = d[id]; });
+  } catch (e) {}
+  function saveDraft() {
+    var o = {};
+    ids.forEach(function (id) { o[id] = $('#' + id).value; });
+    safeSet(DRAFT, JSON.stringify(o));
+  }
+  ids.forEach(function (id) { $('#' + id).addEventListener('input', saveDraft); });
+
+  /* name select (roster) */
+  var sel = $('#nameSel'), nameIn = $('#name'), OTHER = '__other__';
+  function syncSel() {
+    var cur = nameIn.value.trim(), found = false;
+    Array.prototype.forEach.call(sel.options, function (o) { if (o.value && o.value !== OTHER && o.value === cur) found = true; });
+    if (found) sel.value = cur;
+    else if (cur) sel.value = OTHER;
+    else sel.value = '';
+    nameIn.style.display = sel.value === OTHER ? '' : 'none';
+  }
+  function fillRoster(names) {
+    sel.innerHTML = '<option value="">— Select your name —</option>';
+    names.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+    var o2 = document.createElement('option'); o2.value = OTHER; o2.textContent = 'Other (type my name)'; sel.appendChild(o2);
+    syncSel();
+  }
+  sel.addEventListener('change', function () {
+    if (sel.value === OTHER) { nameIn.value = ''; nameIn.style.display = ''; nameIn.focus(); }
+    else { nameIn.value = sel.value; nameIn.style.display = 'none'; }
+    saveDraft();
+  });
+  fillRoster([]);
+  if (DEMO) {
+    fillRoster(['Demo Participant A', 'Demo Participant B']);
+  } else {
+    fetch(CFG.GAS_URL + '?action=roster').then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) fillRoster(j.names || []); })
+      .catch(function () { /* "Other" still works */ });
+  }
+
+  /* submit */
+  $('#f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = {};
+    ids.forEach(function (id) { v[id] = $('#' + id).value.trim(); });
+    if (!v.name) { setStatus('Please select your name.', 'err'); (sel.value === OTHER ? nameIn : sel).focus(); return; }
+    if (!v.keyword) { setStatus('Please write your keyword (1-1).', 'err'); $('#keyword').focus(); return; }
+
+    var btn = $('#send'); btn.disabled = true; setStatus('Sending…');
+
+    var done = function () {
+      btn.disabled = false;
+      setStatus('Sent. Thank you! You can edit and send again.', 'ok');
+    };
+    var fail = function () {
+      btn.disabled = false;
+      setStatus('Could not send. Please check the internet and press Send again. Your text is saved.', 'err');
+    };
+
+    if (DEMO) {
+      try {
+        var list = JSON.parse(safeGet('rb_demo_cards') || '[]');
+        var rid = 'd' + v.name.toLowerCase().replace(/\s+/g, '');
+        list = list.filter(function (c) { return c.rid !== rid; });
+        list.push({ rid: rid, ts: Date.now(), keyword: v.keyword, q2: v.q2, order: null, photo: '' });
+        safeSet('rb_demo_cards', JSON.stringify(list));
+      } catch (err) {}
+      setTimeout(done, 300);
+      return;
+    }
+
+    fetch(CFG.GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'submit', name: v.name, keyword: v.keyword, scene: v.scene, why: v.why, q2: v.q2 })
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) done(); else fail(); })
+      .catch(fail);
+  });
+})();
+</script>
+</body>
+</html>

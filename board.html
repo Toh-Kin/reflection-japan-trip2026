@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1512">
+<title>Words from Japan — board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{
+    --board:#0f1512; --board2:#1a392d; --paper:#eff4f0; --ink:#12241c; --chalk:#eff4f0; --dim:#9db5aa;
+    --hot:#ed7565; --accent:#ed7565; --accent-ink:#1a0e0b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(1200px 700px at 50% 20%,var(--board2),var(--board));color:var(--chalk);overflow:hidden;position:relative;
+    font-family:"Noto Sans Bengali","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body::after{content:"";position:fixed;right:-9vmin;top:-9vmin;width:30vmin;height:30vmin;border-radius:50%;background:var(--accent);z-index:0;pointer-events:none}
+  .top{position:fixed;inset:14px 22px auto 22px;display:flex;justify-content:flex-start;gap:28px;align-items:center;
+    color:var(--dim);font-size:clamp(14px,1.6vmin,20px);letter-spacing:.04em;z-index:5;pointer-events:none}
+  .demo{display:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 10px;margin-left:10px;font-weight:700}
+  body.is-demo .demo{display:inline-block}
+
+  /* ---- grid (karuta) ---- */
+  #grid{position:absolute;inset:64px 4vw 84px 4vw;display:flex;flex-wrap:wrap;gap:2.2vmin;align-content:center;justify-content:center;overflow:hidden}
+  body:not([data-mode="grid"]) #grid{display:none}
+  .card{position:relative;background:var(--paper);color:var(--ink);border-radius:1.6vmin;
+    min-width:18vmin;max-width:34vmin;padding:3.4vmin 3vmin;text-align:center;
+    font-weight:700;font-size:var(--kw,5vmin);line-height:1.2;transform:rotate(var(--rot,0deg));
+    box-shadow:0 .6vmin 0 rgba(0,0,0,.28),0 1.4vmin 2.4vmin rgba(0,0,0,.28);
+    transition:transform .18s ease,opacity .3s ease,box-shadow .18s ease;word-break:break-word}
+  .card.pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{from{transform:scale(.3) rotate(var(--rot,0deg));opacity:0}to{transform:scale(1) rotate(var(--rot,0deg));opacity:1}}
+  .card.hot{transform:scale(1.14) rotate(0deg);box-shadow:0 0 0 .8vmin var(--hot),0 2vmin 4vmin rgba(0,0,0,.4);z-index:2}
+  .card.drawn{opacity:.28}
+  .card .tick{position:absolute;right:1.2vmin;top:.6vmin;font-size:2.6vmin;color:#1a392d;display:none}
+  .card.drawn .tick{display:block}
+  .empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.6vmin;text-align:center;padding:0 8vw}
+  .empty b{font-size:4.4vmin;font-weight:600}
+  .empty span{font-size:2.4vmin;color:var(--dim);word-break:break-all}
+  body[data-mode="grid"][data-count="0"] .empty{display:flex}
+
+  /* ---- spotlight ---- */
+  #spot{position:absolute;inset:56px 4vw 84px 4vw;display:flex;align-items:center;justify-content:center;gap:4vw}
+  #spot[hidden]{display:none}
+  .kwcard{background:var(--paper);color:var(--ink);border-radius:3vmin;padding:5vmin 5vmin;text-align:center;font-weight:700;
+    box-shadow:0 1vmin 0 rgba(0,0,0,.3),0 3vmin 6vmin rgba(0,0,0,.4);max-width:92vw;word-break:break-word;line-height:1.15;
+    animation:rise .5s cubic-bezier(.2,1.2,.4,1) both}
+  @keyframes rise{from{transform:translateY(3vmin) scale(.94);opacity:0}to{transform:none;opacity:1}}
+  #spot.withPhoto .kwcard{flex:0 0 36%;max-width:36%}
+  #spotImg{display:none;max-width:56%;max-height:100%;border-radius:2vmin;object-fit:contain;box-shadow:0 1.6vmin 4vmin rgba(0,0,0,.45);background:#0b110e}
+  #spot.withPhoto #spotImg{display:block}
+
+  /* ---- Q2 ---- */
+  #q2{position:absolute;inset:60px 5vw 84px 5vw;display:none;overflow:hidden}
+  body[data-mode="q2"] #q2{display:block}
+  #q2list{height:100%;display:grid;gap:2.2vmin;align-content:center;font-size:40px;line-height:1.35}
+  #q2list.cols2{grid-template-columns:1fr 1fr}
+  .q{background:rgba(239,244,240,.08);border-left:.9vmin solid var(--accent);border-radius:1.2vmin;padding:1.8vmin 2.4vmin;cursor:pointer}
+  .q.focus{grid-column:1/-1;background:var(--paper);color:var(--ink);border-left-color:var(--hot)}
+  #q2.focusing #q2list{align-content:center}
+  #q2.focusing .q:not(.focus){display:none}
+  .none{color:var(--dim);font-size:3vmin;text-align:center;align-self:center}
+
+  /* ---- controls ---- */
+  .hud{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:10px;z-index:6;transition:opacity .4s}
+  body.idle .hud{opacity:0}
+  .hud button{font:inherit;font-size:clamp(14px,1.9vmin,22px);border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:var(--chalk);
+    padding:10px 18px;border-radius:12px;cursor:pointer}
+  .hud button:hover{background:rgba(255,255,255,.16)}
+  .hud button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  .hud button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:10px;
+    opacity:0;transition:opacity .3s;z-index:7;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body data-mode="grid" data-count="0">
+  <div class="top"><div id="title">Words from Japan<span class="demo">DEMO</span></div><div id="hud-count"></div></div>
+
+  <div id="grid" aria-label="Keyword cards"></div>
+  <div class="empty"><b>Waiting for keywords…</b><span id="joinUrl"></span></div>
+
+  <div id="spot" hidden>
+    <img id="spotImg" alt="">
+    <div class="kwcard" id="spotKw"></div>
+  </div>
+
+  <div id="q2"><div id="q2list"></div></div>
+
+  <div class="hud" id="hud">
+    <button id="bBack">◀ Back</button>
+    <button id="bGrid">Cards</button>
+    <button id="bQ2">Questions</button>
+    <button id="bReset">Reset</button>
+    <button id="bNext" class="primary">Draw next card ▶</button>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var CFG = window.RB_CONFIG || {};
+  var DEMO = !CFG.GAS_URL;
+  if (DEMO) document.body.classList.add('is-demo');
+  if (CFG.TITLE) document.getElementById('title').firstChild.nodeValue = CFG.TITLE;
+
+  var $ = function (s) { return document.querySelector(s); };
+  function sGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function sSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var cards = [];                       // sorted by the host's "order" column
+  var drawn = sGet('rb_drawn', []);     // rids already shown, in order
+  var current = sGet('rb_current', null);
+  var mode = sGet('rb_mode', 'grid');   // grid | spot | q2
+  var busy = false, hot = null, q2focus = null;
+  if (mode === 'spot' && !current) mode = 'grid';
+
+  function save() { sSet('rb_drawn', drawn); sSet('rb_current', current); sSet('rb_mode', mode); }
+
+  /* ---------- helpers ---------- */
+  function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function hasOrder(c) { return typeof c.order === 'number' && isFinite(c.order); }
+  function sortCards(list) {
+    return list.slice().sort(function (a, b) {
+      var ka = hasOrder(a) ? a.order : 1e9, kb = hasOrder(b) ? b.order : 1e9;
+      return (ka - kb) || ((a.ts || 0) - (b.ts || 0));
+    });
+  }
+  function photoSrc(u) {
+    u = (u || '').trim(); if (!u) return '';
+    var m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+    return /^(https?:\/\/|data:image\/)/.test(u) ? u : '';
+  }
+  function kwSize(text, base) {
+    var n = (text || '').length;
+    return n <= 8 ? base : n <= 14 ? base * 0.72 : n <= 24 ? base * 0.52 : base * 0.4;
+  }
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------- data ---------- */
+  var SAMPLE = [
+    { rid: 's1', ts: 1, keyword: 'Waiting', q2: 'How can we use self-paced learning in classes of 50+ students?', order: 2, photo: '' },
+    { rid: 's2', ts: 2, keyword: 'বিশ্বাস', q2: '', order: 1, photo: 'DEMO_PHOTO' },
+    { rid: 's3', ts: 3, keyword: 'Initiative', q2: 'What do we need to prepare before giving every teacher a tablet?', order: null, photo: '' },
+    { rid: 's4', ts: 4, keyword: 'Together', q2: '', order: null, photo: '' },
+    { rid: 's5', ts: 5, keyword: 'ধৈর্য', q2: '', order: null, photo: '' },
+    { rid: 's6', ts: 6, keyword: 'Small ideas', q2: 'How do we keep teachers motivated after the project ends?', order: null, photo: '' },
+    { rid: 's7', ts: 7, keyword: 'Visible', q2: '', order: null, photo: '' },
+    { rid: 's8', ts: 8, keyword: 'Trust', q2: '', order: null, photo: '' }
+  ];
+  var DEMO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#7aa7a1"/><stop offset="1" stop-color="#d9c58f"/></linearGradient></defs>' +
+    '<rect width="1600" height="1000" fill="url(#g)"/><text x="800" y="520" font-size="72" text-anchor="middle" fill="#fff" font-family="sans-serif">(photo chosen by the team)</text></svg>');
+
+  function demoCards() {
+    var mine = sGet('rb_demo_cards', []);
+    return SAMPLE.concat(mine).map(function (c) {
+      return c.photo === 'DEMO_PHOTO' ? Object.assign({}, c, { photo: DEMO_IMG }) : c;
+    });
+  }
+
+  async function load() {
+    try {
+      var list;
+      if (DEMO) list = demoCards();
+      else {
+        var r = await fetch(CFG.GAS_URL + '?action=board&_=' + Date.now());
+        var j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'error');
+        list = j.cards || [];
+      }
+      cards = sortCards(list);
+      render();
+    } catch (e) { /* keep showing what we have */ }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    document.body.dataset.mode = mode;
+    document.body.dataset.count = String(cards.length);
+    renderGrid(); renderSpot(); renderQ2(); renderHud();
+  }
+
+  function renderGrid() {
+    var grid = $('#grid');
+    var base = cards.length <= 6 ? 6.4 : cards.length <= 10 ? 5.2 : cards.length <= 16 ? 4.2 : 3.4;
+    // the grid is arranged by a hash, NOT by the host's order, so the sequence is not visible
+    var arranged = cards.slice().sort(function (a, b) { return hashStr(a.rid) - hashStr(b.rid); });
+    var existing = {};
+    Array.prototype.forEach.call(grid.children, function (el) { existing[el.dataset.rid] = el; });
+    arranged.forEach(function (c, i) {
+      var el = existing[c.rid];
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'card pop'; el.dataset.rid = c.rid;
+        el.innerHTML = '<span class="kw"></span><span class="tick">✓</span>';
+        el.style.setProperty('--rot', ((hashStr(c.rid) % 5) - 2) + 'deg');
+        setTimeout(function () { el.classList.remove('pop'); }, 700);
+      }
+      delete existing[c.rid];
+      el.querySelector('.kw').textContent = c.keyword;
+      el.style.setProperty('--kw', kwSize(c.keyword, base) + 'vmin');
+      el.classList.toggle('drawn', drawn.indexOf(c.rid) !== -1);
+      el.classList.toggle('hot', hot === c.rid);
+      if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
+    });
+    Object.keys(existing).forEach(function (k) { existing[k].remove(); });
+    var url = location.href.replace(/board\.html.*$/, 'index.html');
+    $('#joinUrl').textContent = url;
+  }
+
+  function renderSpot() {
+    var el = $('#spot'), c = cards.filter(function (x) { return x.rid === current; })[0];
+    if (mode !== 'spot' || !c) { el.hidden = true; return; }
+    el.hidden = false;
+    var kw = $('#spotKw');
+    if (kw.textContent !== c.keyword) {
+      kw.textContent = c.keyword;
+      kw.style.animation = 'none'; void kw.offsetWidth; kw.style.animation = '';
+    }
+    var src = photoSrc(c.photo);
+    var img = $('#spotImg');
+    kw.style.fontSize = kwSize(c.keyword, src ? 9 : 17) + 'vmin';
+    if (src) {
+      if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; }
+      el.classList.add('withPhoto');
+    } else {
+      img.removeAttribute('src'); delete img.dataset.src; el.classList.remove('withPhoto');
+    }
+  }
+  $('#spotImg').addEventListener('error', function () { $('#spot').classList.remove('withPhoto'); });
+
+  function renderQ2() {
+    var wrap = $('#q2'), list = $('#q2list');
+    if (mode !== 'q2') { return; }
+    var items = cards.filter(function (c) { return (c.q2 || '').trim(); });
+    list.innerHTML = '';
+    wrap.classList.toggle('focusing', q2focus !== null);
+    if (!items.length) { list.innerHTML = '<div class="none">No questions yet.</div>'; return; }
+    list.classList.toggle('cols2', items.length >= 4 && q2focus === null);
+    items.forEach(function (c) {
+      var d = document.createElement('div');
+      d.className = 'q' + (q2focus === c.rid ? ' focus' : '');
+      d.textContent = c.q2;
+      d.addEventListener('click', function () { q2focus = (q2focus === c.rid) ? null : c.rid; renderQ2(); });
+      list.appendChild(d);
+    });
+    fitQ2();
+  }
+  function fitQ2() {
+    var list = $('#q2list'), size = q2focus !== null ? 72 : 44;
+    list.style.fontSize = size + 'px';
+    while (list.scrollHeight > list.clientHeight + 1 && size > 16) { size -= 2; list.style.fontSize = size + 'px'; }
+  }
+  window.addEventListener('resize', function () { if (mode === 'q2') fitQ2(); });
+
+  function renderHud() {
+    var done = drawn.length + (mode === 'spot' && current ? 1 : 0);
+    $('#hud-count').textContent = cards.length ? (done + ' / ' + cards.length) : '';
+  }
+
+  /* ---------- actions ---------- */
+  async function drawNext() {
+    if (busy) return;
+    busy = true;
+    if (current && drawn.indexOf(current) === -1) drawn.push(current);
+    current = null;
+    var remaining = cards.filter(function (c) { return drawn.indexOf(c.rid) === -1; });
+    if (!remaining.length) {
+      mode = 'grid'; hot = null; save(); render(); toast('All cards have been shown'); busy = false; return;
+    }
+    var target = remaining[0];           // first undrawn card in the host's order
+    mode = 'grid'; render();
+    var pool = remaining.map(function (c) { return c.rid; });
+    var steps = Math.min(12, pool.length * 2 + 2), last = null;
+    for (var i = 0; i < steps; i++) {
+      var pick;
+      do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && pick === last);
+      last = pick; hot = pick; renderGrid(); await sleep(90 + i * 14);
+    }
+    hot = target.rid; renderGrid(); await sleep(450);
+    current = target.rid; hot = null; mode = 'spot'; save(); render();
+    busy = false;
+  }
+
+  function back() {
+    if (busy) return;
+    if (mode === 'spot' && current) {
+      // current goes back to "not shown", the previous one becomes current
+      var prev = drawn.pop();
+      current = prev || null;
+      if (!current) { mode = 'grid'; }
+    } else if (drawn.length) {
+      current = drawn.pop(); mode = 'spot';
+    }
+    save(); render();
+  }
+  function showGrid() { if (busy) return; mode = 'grid'; save(); render(); }
+  function showQ2() { if (busy) return; mode = 'q2'; q2focus = null; save(); render(); }
+  function reset() {
+    if (busy) return;
+    if (!confirm('Reset the draw? All cards will become "not shown" again.')) return;
+    drawn = []; current = null; mode = 'grid'; hot = null; save(); render();
+  }
+
+  $('#bNext').addEventListener('click', drawNext);
+  $('#bBack').addEventListener('click', back);
+  $('#bGrid').addEventListener('click', showGrid);
+  $('#bQ2').addEventListener('click', showQ2);
+  $('#bReset').addEventListener('click', reset);
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    var k = e.key;
+    if (k === ' ' || k === 'n' || k === 'N' || k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); drawNext(); }
+    else if (k === 'b' || k === 'B' || k === 'ArrowLeft') back();
+    else if (k === 'g' || k === 'G') showGrid();
+    else if (k === 'q' || k === 'Q') showQ2();
+  });
+
+  /* hide the buttons when the mouse is still (clean projection) */
+  var idleT;
+  function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 3500); }
+  ['mousemove', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
+  wake();
+
+  load();
+  setInterval(function () { if (!busy) load(); }, CFG.POLL_MS || 4000);
+})();
+</script>
+</body>
+</html>
