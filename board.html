@@ -18,7 +18,23 @@
   html,body{height:100%;margin:0}
   body{background:radial-gradient(1200px 700px at 50% 20%,var(--board2),var(--board));color:var(--chalk);overflow:hidden;position:relative;
     font-family:"Noto Sans Bengali","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  body::after{content:"";position:fixed;right:-9vmin;top:-9vmin;width:30vmin;height:30vmin;border-radius:50%;background:var(--accent);z-index:0;pointer-events:none}
+  #sun{position:fixed;right:-9vmin;top:-9vmin;width:30vmin;height:30vmin;border-radius:50%;background:var(--accent);border:0;padding:0;z-index:6;cursor:pointer;transition:transform .2s}
+  #sun:hover{transform:scale(1.04)}
+  #sun:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+  /* ---- closing screen ---- */
+  #closing{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;gap:5vw;padding:6vmin 6vw;
+    background:radial-gradient(1200px 700px at 50% 20%,var(--board2),var(--board));cursor:pointer}
+  body.closing #closing{display:flex;animation:fadein .5s ease}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  #closing::after{content:"";position:absolute;right:-9vmin;top:-9vmin;width:30vmin;height:30vmin;border-radius:50%;background:var(--accent)}
+  #cPhoto{flex:0 0 56%;max-width:56%;max-height:84vh;border-radius:2vmin;object-fit:contain;box-shadow:0 1.6vmin 4vmin rgba(0,0,0,.45);background:#0b110e}
+  #closing.noPhoto #cPhoto{display:none}
+  .cText{flex:1;min-width:0;display:flex;flex-direction:column;gap:3vmin}
+  #closing.noPhoto .cText{text-align:center;align-items:center}
+  .cText h1{margin:0;font-size:7vmin;line-height:1.1;font-weight:800;color:var(--chalk)}
+  .cText .thanks{font-size:4.4vmin;line-height:1.35;color:var(--chalk)}
+  .cText .thanks b{color:var(--accent)}
+  .cText .next{font-size:3.4vmin;line-height:1.4;color:var(--dim);border-top:.3vmin solid rgba(239,244,240,.2);padding-top:3vmin}
   .top{position:fixed;inset:14px 22px auto 22px;display:flex;justify-content:flex-start;gap:28px;align-items:center;
     color:var(--dim);font-size:clamp(14px,1.6vmin,20px);letter-spacing:.04em;z-index:5;pointer-events:none}
   .demo{display:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 10px;margin-left:10px;font-weight:700}
@@ -79,6 +95,7 @@
 </style>
 </head>
 <body data-mode="grid" data-count="0">
+  <button id="sun" aria-label="Closing screen" title="Closing"></button>
   <div class="top"><div id="title">Words from Japan<span class="demo">DEMO</span></div><div id="hud-count"></div></div>
 
   <div id="grid" aria-label="Keyword cards"></div>
@@ -97,6 +114,14 @@
     <button id="bQ2">Questions</button>
     <button id="bReset">Reset</button>
     <button id="bNext" class="primary">Draw next card ▶</button>
+  </div>
+  <div id="closing" class="noPhoto" aria-label="Closing">
+    <img id="cPhoto" alt="Group photo">
+    <div class="cText">
+      <h1>Thank you very much!</h1>
+      <div class="thanks"><b>Arigatou!</b><br>ধন্যবাদ</div>
+      <div class="next">These words are the first step.<br>Next, let’s turn them into action together.</div>
+    </div>
   </div>
   <div class="toast" id="toast"></div>
 
@@ -312,6 +337,16 @@
     drawn = []; current = null; mode = 'grid'; hot = null; save(); render();
   }
 
+
+  /* closing screen: click the sun (or press E). Put a group photo named closing.jpg next to board.html. */
+  var cEl = $('#closing'), cImg = $('#cPhoto');
+  cImg.addEventListener('load', function () { cEl.classList.remove('noPhoto'); });
+  cImg.addEventListener('error', function () { cEl.classList.add('noPhoto'); });
+  cImg.src = CFG.CLOSING_PHOTO || 'closing.jpg';
+  function setClosing(on) { document.body.classList.toggle('closing', on); }
+  $('#sun').addEventListener('click', function () { setClosing(true); });
+  cEl.addEventListener('click', function () { setClosing(false); });
+
   $('#bNext').addEventListener('click', drawNext);
   $('#bBack').addEventListener('click', back);
   $('#bGrid').addEventListener('click', showGrid);
@@ -320,6 +355,9 @@
   document.addEventListener('keydown', function (e) {
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     var k = e.key;
+    if (k === 'Escape') { setClosing(false); return; }
+    if (k === 'e' || k === 'E') { setClosing(!document.body.classList.contains('closing')); return; }
+    if (document.body.classList.contains('closing')) return;
     if (k === ' ' || k === 'n' || k === 'N' || k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); drawNext(); }
     else if (k === 'b' || k === 'B' || k === 'ArrowLeft') back();
     else if (k === 'g' || k === 'G') showGrid();
